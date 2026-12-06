@@ -36,8 +36,8 @@ class Psr7ServerRequestFactory
 		);
 
 		$psr7 = $psr7->withCookieParams($request->getCookies())
-			->withQueryParams((array) $request->getQuery())
-			->withParsedBody((array) $request->getPost())
+			->withQueryParams($request->getQuery())
+			->withParsedBody($request->getPost())
 			->withUploadedFiles(Psr7ServerRequest::normalizeNetteFiles($request->getFiles()));
 
 		// Nette-compatibility
