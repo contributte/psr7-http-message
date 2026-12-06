@@ -5,6 +5,7 @@ namespace Tests\Cases;
 use Contributte\Psr7\Exception\Logical\InvalidStateException;
 use Contributte\Psr7\Psr7ServerRequest;
 use Contributte\Psr7\Psr7ServerRequestFactory;
+use Contributte\Psr7\Psr7UploadedFile;
 use Nette\Http\FileUpload;
 use stdClass;
 use Tester\Assert;
@@ -56,17 +57,25 @@ class Psr7ServerRequestTest extends TestCase
 		$file6 = new FileUpload($values);
 
 		$passed = [
-			$file1,
-			[
+			'avatar' => $file1,
+			'photos' => [
 				$file2,
 				$file3,
 				$file4,
 			],
-			$file5,
-			$file6,
+			'empty' => $file5,
+			'document' => $file6,
 		];
 
-		Assert::count(4, Psr7ServerRequest::normalizeNetteFiles($passed));
+		$normalized = Psr7ServerRequest::normalizeNetteFiles($passed);
+
+		Assert::same(['avatar', 'photos', 'document'], array_keys($normalized));
+		Assert::type(Psr7UploadedFile::class, $normalized['avatar']);
+		Assert::type(Psr7UploadedFile::class, $normalized['document']);
+		Assert::type('array', $normalized['photos']);
+		Assert::same([0, 2], array_keys($normalized['photos']));
+		Assert::type(Psr7UploadedFile::class, $normalized['photos'][0]);
+		Assert::type(Psr7UploadedFile::class, $normalized['photos'][2]);
 	}
 
 	public function testNormalizeNetteFilesInvalid(): void
