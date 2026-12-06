@@ -11,7 +11,7 @@ use Nette\Http\FileUpload;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
- * @method Psr7UploadedFile[] getUploadedFiles()
+ * @method array<Psr7UploadedFile|mixed[]> getUploadedFiles()
  */
 class Psr7ServerRequest extends ServerRequest
 {
@@ -20,16 +20,20 @@ class Psr7ServerRequest extends ServerRequest
 	use ExtraServerRequestTrait;
 
 	/**
+	 * Converts Nette uploaded files to a PSR-7 uploaded files tree
+	 *
+	 * Keys and nesting of the form fields are preserved (e.g. ['avatar' => file, 'photos' => [file, file]]), as required by PSR-7.
+	 *
 	 * @param FileUpload[]|FileUpload[][]|mixed[]|mixed[][] $files
-	 * @return Psr7UploadedFile[]
+	 * @return array<Psr7UploadedFile|mixed[]>
 	 */
 	public static function normalizeNetteFiles(array $files): array
 	{
 		$normalized = [];
 
-		foreach ($files as $file) {
+		foreach ($files as $key => $file) {
 			if ($file instanceof FileUpload) {
-				$normalized[] = new Psr7UploadedFile(
+				$normalized[$key] = new Psr7UploadedFile(
 					$file->getTemporaryFile(),
 					$file->getSize(),
 					$file->getError(),
@@ -37,7 +41,7 @@ class Psr7ServerRequest extends ServerRequest
 					$file->getContentType()
 				);
 			} elseif (is_array($file)) {
-				$normalized = array_merge($normalized, self::normalizeNetteFiles($file));
+				$normalized[$key] = self::normalizeNetteFiles($file);
 			} elseif ($file === null) {
 				continue;
 			} else {

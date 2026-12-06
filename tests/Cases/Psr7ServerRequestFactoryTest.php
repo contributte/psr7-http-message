@@ -50,14 +50,14 @@ class Psr7ServerRequestFactoryTest extends TestCase
 		$nette = new Request(
 			new UrlScript('https://nette.org'),
 			[],
-			[new FileUpload(['name' => 'fake.txt', 'type' => 'foo', 'size' => 10, 'tmp_name' => Environment::getTmpDir() . '/fake.txt', 'error' => 0])]
+			['file' => new FileUpload(['name' => 'fake.txt', 'type' => 'foo', 'size' => 10, 'tmp_name' => Environment::getTmpDir() . '/fake.txt', 'error' => 0])]
 		);
 		$request = Psr7ServerRequestFactory::fromNette($nette);
 		Assert::count(1, $request->getUploadedFiles());
-		Assert::equal('fake.txt', $request->getUploadedFiles()[0]->getClientFilename());
-		Assert::equal(10, $request->getUploadedFiles()[0]->getSize());
-		Assert::equal('text/plain', $request->getUploadedFiles()[0]->getClientMediaType());
-		Assert::equal(0, $request->getUploadedFiles()[0]->getError());
+		Assert::equal('fake.txt', $request->getUploadedFiles()['file']->getClientFilename());
+		Assert::equal(10, $request->getUploadedFiles()['file']->getSize());
+		Assert::equal('text/plain', $request->getUploadedFiles()['file']->getClientMediaType());
+		Assert::equal(0, $request->getUploadedFiles()['file']->getError());
 	}
 
 	public function testFromGlobal(): void
