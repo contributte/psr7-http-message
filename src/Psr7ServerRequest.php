@@ -9,9 +9,12 @@ use GuzzleHttp\Psr7\ServerRequest;
 use InvalidArgumentException;
 use Nette\Http\FileUpload;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UploadedFileInterface;
 
 /**
- * @method array<Psr7UploadedFile|mixed[]> getUploadedFiles()
+ * @phpstan-type UploadedFiles array<array-key, UploadedFileInterface|UploadedFiles>
+ * @phpstan-type NetteUploadedFiles array<array-key, Psr7UploadedFile|NetteUploadedFiles>
+ * @method UploadedFiles getUploadedFiles()
  */
 class Psr7ServerRequest extends ServerRequest
 {
@@ -25,7 +28,7 @@ class Psr7ServerRequest extends ServerRequest
 	 * Keys and nesting of the form fields are preserved (e.g. ['avatar' => file, 'photos' => [file, file]]), as required by PSR-7.
 	 *
 	 * @param FileUpload[]|FileUpload[][]|mixed[]|mixed[][] $files
-	 * @return array<Psr7UploadedFile|mixed[]>
+	 * @return NetteUploadedFiles
 	 */
 	public static function normalizeNetteFiles(array $files): array
 	{
