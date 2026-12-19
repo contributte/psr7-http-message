@@ -47,7 +47,10 @@ class Psr7Response implements ApplicationResponse
 	protected function sendBody(): void
 	{
 		$stream = $this->response->getBody();
-		$stream->rewind();
+		// Non-seekable stream (e.g. generated content) is sent from its current position
+		if ($stream->isSeekable()) {
+			$stream->rewind();
+		}
 
 		while (!$stream->eof()) {
 			echo $stream->read(8192);
