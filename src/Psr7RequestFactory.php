@@ -23,7 +23,7 @@ class Psr7RequestFactory
 			Psr7UriFactory::fromNette($request->getUrl()),
 			$request->getHeaders(),
 			Utils::streamFor($request->getRawBody()),
-			str_replace('HTTP/', '', $request->getHeader('SERVER_PROTOCOL') ?? '1.1')
+			isset($_SERVER['SERVER_PROTOCOL']) && is_string($_SERVER['SERVER_PROTOCOL']) ? str_replace('HTTP/', '', $_SERVER['SERVER_PROTOCOL']) : '1.1'
 		);
 
 		// Nette-compatibility

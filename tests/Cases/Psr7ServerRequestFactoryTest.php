@@ -2,6 +2,7 @@
 
 namespace Tests\Cases;
 
+use Contributte\Psr7\Psr7RequestFactory;
 use Contributte\Psr7\Psr7ServerRequestFactory;
 use Contributte\Tester\Environment;
 use Nette\Http\FileUpload;
@@ -72,6 +73,18 @@ class Psr7ServerRequestFactoryTest extends TestCase
 		$_SERVER['REQUEST_METHOD'] = 'POST';
 		$request = Psr7ServerRequestFactory::fromSuperGlobal();
 		Assert::equal('POST', $request->getMethod());
+	}
+
+	public function testProtocolVersion(): void
+	{
+		$nette = new Request(new UrlScript('https://nette.org'), headers: ['SERVER_PROTOCOL' => 'HTTP/9.9']);
+
+		$_SERVER['SERVER_PROTOCOL'] = 'HTTP/2.0'; // @phpcs:ignore
+		Assert::same('2.0', Psr7ServerRequestFactory::fromNette($nette)->getProtocolVersion());
+		Assert::same('2.0', Psr7RequestFactory::fromNette($nette)->getProtocolVersion());
+
+		unset($_SERVER['SERVER_PROTOCOL']); // @phpcs:ignore
+		Assert::same('1.1', Psr7ServerRequestFactory::fromNette($nette)->getProtocolVersion());
 	}
 
 }
