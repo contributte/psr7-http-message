@@ -2,6 +2,7 @@
 
 namespace Tests\Cases;
 
+use Contributte\Psr7\Exception\Logical\InvalidStateException;
 use Contributte\Psr7\Psr7Uri;
 use Nette\Http\UrlScript;
 use Tester\Assert;
@@ -13,6 +14,11 @@ class Psr7UriTest extends TestCase
 {
 
 	private Psr7Uri $uri;
+
+	public function testMissingUrlScript(): void
+	{
+		Assert::exception(fn () => (new Psr7Uri('https://example.com'))->getUrlScript(), InvalidStateException::class);
+	}
 
 	public function testWithUrlScript(): void
 	{
