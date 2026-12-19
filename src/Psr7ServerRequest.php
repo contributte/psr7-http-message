@@ -66,11 +66,18 @@ class Psr7ServerRequest extends ServerRequest
 			$request->getServerParams()
 		);
 
-		return $new->withAttributes($request->getAttributes())
+		$new = $new->withAttributes($request->getAttributes())
 			->withCookieParams($request->getCookieParams())
-			->withRequestTarget($request->getRequestTarget())
 			->withUploadedFiles($request->getUploadedFiles())
-			->withQueryParams($request->getQueryParams());
+			->withQueryParams($request->getQueryParams())
+			->withParsedBody($request->getParsedBody());
+
+		// Request target derived from URI is not pinned, so it follows later URI changes
+		if ($request->getRequestTarget() !== $new->getRequestTarget()) {
+			$new = $new->withRequestTarget($request->getRequestTarget());
+		}
+
+		return $new;
 	}
 
 	public static function fromGlobals(): ServerRequestInterface

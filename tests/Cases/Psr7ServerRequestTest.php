@@ -6,6 +6,7 @@ use Contributte\Psr7\Exception\Logical\InvalidStateException;
 use Contributte\Psr7\Psr7ServerRequest;
 use Contributte\Psr7\Psr7ServerRequestFactory;
 use Contributte\Psr7\Psr7UploadedFile;
+use GuzzleHttp\Psr7\Uri;
 use Nette\Http\FileUpload;
 use stdClass;
 use Tester\Assert;
@@ -97,6 +98,21 @@ class Psr7ServerRequestTest extends TestCase
 		Assert::throws(function (): void {
 			$this->request->getQueryParam('baz');
 		}, InvalidStateException::class, 'No query parameter "baz" found');
+	}
+
+	public function testOfKeepsParsedBodyAndDerivedTarget(): void
+	{
+		$clone = Psr7ServerRequest::of($this->request->withParsedBody(['foo' => 'bar'])->withUri(new Uri('https://example.com/foo')));
+
+		Assert::same(['foo' => 'bar'], $clone->getParsedBody());
+		Assert::same('/bar', $clone->withUri(new Uri('https://example.com/bar'))->getRequestTarget());
+		Assert::same('*', Psr7ServerRequest::of($this->request->withRequestTarget('*'))->getRequestTarget());
+	}
+
+	public function testMissingNetteRequest(): void
+	{
+		Assert::exception(fn () => Psr7ServerRequest::fromGlobals()->getHttpRequest(), InvalidStateException::class);
+		Assert::exception(fn () => Psr7ServerRequest::fromGlobals()->getApplicationRequest(), InvalidStateException::class);
 	}
 
 	protected function setUp(): void
