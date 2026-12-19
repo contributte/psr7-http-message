@@ -5,6 +5,7 @@ namespace Tests\Cases\Bridge;
 use Contributte\Psr7\Bridge\Psr7Response;
 use Contributte\Psr7\Psr7Response as Psr7MessageResponse;
 use Contributte\Tester\Utils\Httpkit;
+use GuzzleHttp\Psr7\PumpStream;
 use Nette\Http\Request;
 use Nette\Http\Response;
 use Nette\Http\UrlScript;
@@ -93,6 +94,23 @@ class Psr7ResponseTest extends TestCase
 		});
 
 		Assert::equal(200, $httpResponse->getCode());
+	}
+
+	public function testSendNonSeekableBody(): void
+	{
+		$psr7Response = Psr7MessageResponse::fromGlobals()->withBody(new PumpStream(function (): string|false {
+			static $chunks = ['foo', 'bar'];
+
+			return array_shift($chunks) ?? false;
+		}));
+
+		$response = new Psr7Response($psr7Response);
+
+		Httpkit::wrap(function () use ($response): void {
+			ob_start();
+			$response->send(new Request(new UrlScript('https://example.com')), new Response());
+			Assert::same('foobar', ob_get_clean());
+		});
 	}
 
 }
