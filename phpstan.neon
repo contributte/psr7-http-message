@@ -4,6 +4,7 @@ includes:
 parameters:
 	level: 9
 	phpVersion: 80300
+	checkMissingOverrideMethodAttribute: true
 
 	scanDirectories:
 		- src

@@ -8,6 +8,7 @@ use GuzzleHttp\Psr7\LazyOpenStream;
 use GuzzleHttp\Psr7\ServerRequest;
 use InvalidArgumentException;
 use Nette\Http\FileUpload;
+use Override;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\UploadedFileInterface;
 
@@ -73,6 +74,7 @@ class Psr7ServerRequest extends ServerRequest
 			->withQueryParams($request->getQueryParams());
 	}
 
+	#[Override]
 	public static function fromGlobals(): ServerRequestInterface
 	{
 		$method = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';

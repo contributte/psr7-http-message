@@ -7,10 +7,12 @@ use Contributte\Psr7\Psr7RequestFactory;
 use Contributte\Psr7\Psr7Response;
 use Contributte\Psr7\Psr7ResponseFactory;
 use Nette\DI\CompilerExtension;
+use Override;
 
 class Psr7HttpExtension extends CompilerExtension
 {
 
+	#[Override]
 	public function loadConfiguration(): void
 	{
 		$builder = $this->getContainerBuilder();

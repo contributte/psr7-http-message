@@ -3,6 +3,7 @@
 namespace Contributte\Psr7;
 
 use Contributte\Psr7\Extra\ExtraServerRequestTrait;
+use Override;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UploadedFileInterface;
@@ -27,11 +28,13 @@ class ProxyRequest implements ServerRequestInterface
 		return $this->inner;
 	}
 
+	#[Override]
 	public function getProtocolVersion(): string
 	{
 		return $this->inner->getProtocolVersion();
 	}
 
+	#[Override]
 	public function withProtocolVersion(string $version): static
 	{
 		$new = clone $this;
@@ -43,11 +46,13 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return string[][]
 	 */
+	#[Override]
 	public function getHeaders(): array
 	{
 		return $this->inner->getHeaders();
 	}
 
+	#[Override]
 	public function hasHeader(string $name): bool
 	{
 		return $this->inner->hasHeader($name);
@@ -56,11 +61,13 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return string[]
 	 */
+	#[Override]
 	public function getHeader(string $name): array
 	{
 		return $this->inner->getHeader($name);
 	}
 
+	#[Override]
 	public function getHeaderLine(string $name): string
 	{
 		return $this->inner->getHeaderLine($name);
@@ -69,6 +76,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @param string|string[] $value
 	 */
+	#[Override]
 	public function withHeader(string $name, $value): static
 	{
 		$new = clone $this;
@@ -80,6 +88,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @param string|string[] $value
 	 */
+	#[Override]
 	public function withAddedHeader(string $name, $value): static
 	{
 		$new = clone $this;
@@ -88,6 +97,7 @@ class ProxyRequest implements ServerRequestInterface
 		return $new;
 	}
 
+	#[Override]
 	public function withoutHeader(string $name): static
 	{
 		$new = clone $this;
@@ -96,11 +106,13 @@ class ProxyRequest implements ServerRequestInterface
 		return $new;
 	}
 
+	#[Override]
 	public function getBody(): StreamInterface
 	{
 		return $this->inner->getBody();
 	}
 
+	#[Override]
 	public function withBody(StreamInterface $body): static
 	{
 		$new = clone $this;
@@ -109,11 +121,13 @@ class ProxyRequest implements ServerRequestInterface
 		return $new;
 	}
 
+	#[Override]
 	public function getRequestTarget(): string
 	{
 		return $this->inner->getRequestTarget();
 	}
 
+	#[Override]
 	public function withRequestTarget(string $requestTarget): static
 	{
 		$new = clone $this;
@@ -122,11 +136,13 @@ class ProxyRequest implements ServerRequestInterface
 		return $new;
 	}
 
+	#[Override]
 	public function getMethod(): string
 	{
 		return $this->inner->getMethod();
 	}
 
+	#[Override]
 	public function withMethod(string $method): static
 	{
 		$new = clone $this;
@@ -135,11 +151,13 @@ class ProxyRequest implements ServerRequestInterface
 		return $new;
 	}
 
+	#[Override]
 	public function getUri(): UriInterface
 	{
 		return $this->inner->getUri();
 	}
 
+	#[Override]
 	public function withUri(UriInterface $uri, bool $preserveHost = false): static
 	{
 		$new = clone $this;
@@ -151,6 +169,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return mixed[]
 	 */
+	#[Override]
 	public function getServerParams(): array
 	{
 		return $this->inner->getServerParams();
@@ -159,6 +178,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return mixed[]
 	 */
+	#[Override]
 	public function getCookieParams(): array
 	{
 		return $this->inner->getCookieParams();
@@ -167,6 +187,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @param mixed[] $cookies
 	 */
+	#[Override]
 	public function withCookieParams(array $cookies): static
 	{
 		$new = clone $this;
@@ -178,6 +199,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return mixed[]
 	 */
+	#[Override]
 	public function getQueryParams(): array
 	{
 		return $this->inner->getQueryParams();
@@ -186,6 +208,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @param mixed[] $query
 	 */
+	#[Override]
 	public function withQueryParams(array $query): static
 	{
 		$new = clone $this;
@@ -197,6 +220,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return UploadedFileInterface[]
 	 */
+	#[Override]
 	public function getUploadedFiles(): array
 	{
 		return $this->inner->getUploadedFiles();
@@ -205,6 +229,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @param UploadedFileInterface[]|mixed[] $uploadedFiles
 	 */
+	#[Override]
 	public function withUploadedFiles(array $uploadedFiles): static
 	{
 		$new = clone $this;
@@ -216,6 +241,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return mixed[]|object|null
 	 */
+	#[Override]
 	public function getParsedBody(): array|object|null
 	{
 		return $this->inner->getParsedBody();
@@ -224,6 +250,7 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @param mixed[]|object|null $data
 	 */
+	#[Override]
 	public function withParsedBody($data): static
 	{
 		$new = clone $this;
@@ -235,16 +262,19 @@ class ProxyRequest implements ServerRequestInterface
 	/**
 	 * @return mixed[]
 	 */
+	#[Override]
 	public function getAttributes(): array
 	{
 		return $this->inner->getAttributes();
 	}
 
+	#[Override]
 	public function getAttribute(string $name, mixed $default = null): mixed
 	{
 		return $this->inner->getAttribute($name, $default);
 	}
 
+	#[Override]
 	public function withAttribute(string $name, mixed $value): static
 	{
 		$new = clone $this;
@@ -253,6 +283,7 @@ class ProxyRequest implements ServerRequestInterface
 		return $new;
 	}
 
+	#[Override]
 	public function withoutAttribute(string $name): static
 	{
 		$new = clone $this;
