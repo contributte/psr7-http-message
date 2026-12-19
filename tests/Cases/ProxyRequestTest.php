@@ -14,7 +14,7 @@ require_once __DIR__ . '/../bootstrap.php';
 class ProxyRequestTest extends TestCase
 {
 
-	private const HEADER = 'Content-Type';
+	private const string HEADER = 'Content-Type';
 
 	private ProxyRequest $proxy;
 

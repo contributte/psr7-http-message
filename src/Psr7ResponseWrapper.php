@@ -2,6 +2,7 @@
 
 namespace Contributte\Psr7;
 
+use Override;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 
@@ -22,11 +23,13 @@ class Psr7ResponseWrapper implements ResponseInterface
 		return $this->inner;
 	}
 
+	#[Override]
 	public function getProtocolVersion(): string
 	{
 		return $this->inner->getProtocolVersion();
 	}
 
+	#[Override]
 	public function withProtocolVersion(string $version): static
 	{
 		$new = clone $this;
@@ -38,11 +41,13 @@ class Psr7ResponseWrapper implements ResponseInterface
 	/**
 	 * @return string[][]
 	 */
+	#[Override]
 	public function getHeaders(): array
 	{
 		return $this->inner->getHeaders();
 	}
 
+	#[Override]
 	public function hasHeader(string $name): bool
 	{
 		return $this->inner->hasHeader($name);
@@ -51,11 +56,13 @@ class Psr7ResponseWrapper implements ResponseInterface
 	/**
 	 * @return string[]
 	 */
+	#[Override]
 	public function getHeader(string $name): array
 	{
 		return $this->inner->getHeader($name);
 	}
 
+	#[Override]
 	public function getHeaderLine(string $name): string
 	{
 		return $this->inner->getHeaderLine($name);
@@ -64,6 +71,7 @@ class Psr7ResponseWrapper implements ResponseInterface
 	/**
 	 * @param string|string[] $value
 	 */
+	#[Override]
 	public function withHeader(string $name, $value): static
 	{
 		$this->inner = $this->inner->withHeader($name, $value);
@@ -74,6 +82,7 @@ class Psr7ResponseWrapper implements ResponseInterface
 	/**
 	 * @param string|string[] $value
 	 */
+	#[Override]
 	public function withAddedHeader(string $name, $value): static
 	{
 		$new = clone $this;
@@ -82,6 +91,7 @@ class Psr7ResponseWrapper implements ResponseInterface
 		return $new;
 	}
 
+	#[Override]
 	public function withoutHeader(string $name): static
 	{
 		$new = clone $this;
@@ -90,11 +100,13 @@ class Psr7ResponseWrapper implements ResponseInterface
 		return $new;
 	}
 
+	#[Override]
 	public function getBody(): StreamInterface
 	{
 		return $this->inner->getBody();
 	}
 
+	#[Override]
 	public function withBody(StreamInterface $body): static
 	{
 		$new = clone $this;
@@ -103,11 +115,13 @@ class Psr7ResponseWrapper implements ResponseInterface
 		return $new;
 	}
 
+	#[Override]
 	public function getStatusCode(): int
 	{
 		return $this->inner->getStatusCode();
 	}
 
+	#[Override]
 	public function withStatus(int $code, string $reasonPhrase = ''): static
 	{
 		$new = clone $this;
@@ -116,6 +130,7 @@ class Psr7ResponseWrapper implements ResponseInterface
 		return $new;
 	}
 
+	#[Override]
 	public function getReasonPhrase(): string
 	{
 		return $this->inner->getReasonPhrase();

@@ -5,13 +5,14 @@ namespace Contributte\Psr7\Bridge;
 use Nette\Application\Response as ApplicationResponse;
 use Nette\Http\IRequest;
 use Nette\Http\IResponse;
+use Override;
 use Psr\Http\Message\ResponseInterface;
 
 class Psr7Response implements ApplicationResponse
 {
 
 	public function __construct(
-		private ResponseInterface $response,
+		private readonly ResponseInterface $response,
 	)
 	{
 	}
@@ -21,6 +22,7 @@ class Psr7Response implements ApplicationResponse
 		return $this->response;
 	}
 
+	#[Override]
 	public function send(IRequest $httpRequest, IResponse $httpResponse): void
 	{
 		$this->sendStatus($httpResponse);
