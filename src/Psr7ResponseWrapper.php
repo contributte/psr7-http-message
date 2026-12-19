@@ -66,9 +66,10 @@ class Psr7ResponseWrapper implements ResponseInterface
 	 */
 	public function withHeader(string $name, $value): static
 	{
-		$this->inner = $this->inner->withHeader($name, $value);
+		$new = clone $this;
+		$new->inner = $this->inner->withHeader($name, $value);
 
-		return $this;
+		return $new;
 	}
 
 	/**
