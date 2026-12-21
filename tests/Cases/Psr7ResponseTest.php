@@ -12,6 +12,7 @@ use Nette\Http\Response;
 use Tester\Assert;
 use Tester\TestCase;
 use Tests\Fixtures\JsonObject;
+use Tests\Fixtures\RecordingHttpResponse;
 
 require_once __DIR__ . '/../bootstrap.php';
 
@@ -140,6 +141,28 @@ class Psr7ResponseTest extends TestCase
 		Assert::type(ApplicationResponse::class, $this->response->getApplicationResponse());
 
 		Httpkit::wrap(fn () => $this->response->send());
+	}
+
+	public function testSendHeaderWithMultipleValues(): void
+	{
+		$httpResponse = new RecordingHttpResponse();
+		$response = $this->response
+			->withHeader('X-Single', 'one')
+			->withAddedHeader('Link', '</a.css>; rel=preload')
+			->withAddedHeader('Link', '</b.js>; rel=preload')
+			->withAddedHeader('Set-Cookie', 'a=1')
+			->withAddedHeader('Set-Cookie', 'b=2')
+			->withHttpResponse($httpResponse);
+
+		$response->sendHeaders();
+
+		Assert::same([
+			['set', 'X-Single', 'one'],
+			['set', 'Link', '</a.css>; rel=preload'],
+			['add', 'Link', '</b.js>; rel=preload'],
+			['add', 'Set-Cookie', 'a=1'],
+			['add', 'Set-Cookie', 'b=2'],
+		], $httpResponse->calls);
 	}
 
 	public function testSendWithoutHttpResponse(): void

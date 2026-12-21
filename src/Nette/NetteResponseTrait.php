@@ -79,8 +79,15 @@ trait NetteResponseTrait
 
 		// Send headers
 		foreach ($this->getHeaders() as $name => $values) {
+			// The first value replaces the previously set header, the others are added, cookies are always added
+			$replace = strcasecmp($name, 'Set-Cookie') !== 0;
 			foreach ($values as $value) {
-				$this->httpResponse->setHeader($name, $value);
+				if ($replace) {
+					$this->httpResponse->setHeader($name, $value);
+					$replace = false;
+				} else {
+					$this->httpResponse->addHeader($name, $value);
+				}
 			}
 		}
 	}

@@ -38,8 +38,15 @@ class Psr7Response implements ApplicationResponse
 	protected function sendHeaders(IResponse $httpResponse): void
 	{
 		foreach ($this->response->getHeaders() as $name => $values) {
+			// The first value replaces the previously set header, the others are added, cookies are always added
+			$replace = strcasecmp($name, 'Set-Cookie') !== 0;
 			foreach ($values as $value) {
-				$httpResponse->setHeader($name, $value);
+				if ($replace) {
+					$httpResponse->setHeader($name, $value);
+					$replace = false;
+				} else {
+					$httpResponse->addHeader($name, $value);
+				}
 			}
 		}
 	}

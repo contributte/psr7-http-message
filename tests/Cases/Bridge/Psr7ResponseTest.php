@@ -12,6 +12,7 @@ use Nette\Http\UrlScript;
 use Psr\Http\Message\ResponseInterface;
 use Tester\Assert;
 use Tester\TestCase;
+use Tests\Fixtures\RecordingHttpResponse;
 
 require_once __DIR__ . '/../../bootstrap.php';
 
@@ -94,6 +95,28 @@ class Psr7ResponseTest extends TestCase
 		});
 
 		Assert::equal(200, $httpResponse->getCode());
+	}
+
+	public function testSendHeaderWithMultipleValues(): void
+	{
+		$psr7Response = Psr7MessageResponse::fromGlobals()
+			->withHeader('X-Single', 'one')
+			->withAddedHeader('Link', '</a.css>; rel=preload')
+			->withAddedHeader('Link', '</b.js>; rel=preload')
+			->withAddedHeader('Set-Cookie', 'a=1')
+			->withAddedHeader('Set-Cookie', 'b=2');
+
+		$httpResponse = new RecordingHttpResponse();
+
+		Httpkit::wrap(fn () => (new Psr7Response($psr7Response))->send(new Request(new UrlScript('https://example.com')), $httpResponse));
+
+		Assert::same([
+			['set', 'X-Single', 'one'],
+			['set', 'Link', '</a.css>; rel=preload'],
+			['add', 'Link', '</b.js>; rel=preload'],
+			['add', 'Set-Cookie', 'a=1'],
+			['add', 'Set-Cookie', 'b=2'],
+		], $httpResponse->calls);
 	}
 
 	public function testSendNonSeekableBody(): void
