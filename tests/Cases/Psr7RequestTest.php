@@ -5,9 +5,11 @@ namespace Tests\Cases;
 use Contributte\Psr7\Psr7Request;
 use Contributte\Psr7\Psr7RequestFactory;
 use Contributte\Psr7\Psr7Uri;
+use GuzzleHttp\Psr7\NoSeekStream;
 use GuzzleHttp\Psr7\Utils;
 use Nette\Application\Request as ApplicationRequest;
 use Nette\Http\RequestFactory;
+use Nette\Utils\JsonException;
 use Tester\Assert;
 use Tester\TestCase;
 
@@ -49,6 +51,27 @@ class Psr7RequestTest extends TestCase
 		Assert::equal('FOOBAR', $this->request->getContentsCopy());
 	}
 
+	public function testGetContentsCopyReadsWholeBody(): void
+	{
+		$this->request = $this->request
+			->withBody(Utils::streamFor('FOOBAR'));
+
+		// Body has been already read (e.g. by a middleware) without rewinding
+		$this->request->getBody()->getContents();
+
+		Assert::equal('FOOBAR', $this->request->getContentsCopy());
+		Assert::equal(0, $this->request->getBody()->tell());
+	}
+
+	public function testGetContentsCopyNonSeekable(): void
+	{
+		$this->request = $this->request
+			->withBody(new NoSeekStream(Utils::streamFor('FOOBAR')));
+
+		Assert::equal('FOOBAR', $this->request->getContentsCopy());
+		Assert::equal('', $this->request->getContentsCopy());
+	}
+
 	public function testGetJsonBody(): void
 	{
 		$this->request = $this->request
@@ -67,6 +90,27 @@ class Psr7RequestTest extends TestCase
 		Assert::equal(['foo' => 'bar'], $this->request->getJsonBodyCopy());
 		$this->request->getBody()->rewind();
 		Assert::equal((object) ['foo' => 'bar'], $this->request->getJsonBodyCopy(false));
+	}
+
+	public function testGetJsonBodyCopyReadsWholeBody(): void
+	{
+		$this->request = $this->request
+			->withBody(Utils::streamFor(json_encode(['foo' => 'bar'])));
+
+		// Body has been already read (e.g. by a middleware) without rewinding
+		$this->request->getBody()->getContents();
+
+		Assert::equal(['foo' => 'bar'], $this->request->getJsonBodyCopy());
+		Assert::equal(0, $this->request->getBody()->tell());
+	}
+
+	public function testGetJsonBodyCopyInvalidJsonRewinds(): void
+	{
+		$this->request = $this->request
+			->withBody(Utils::streamFor('{invalid'));
+
+		Assert::exception(fn () => $this->request->getJsonBodyCopy(), JsonException::class);
+		Assert::equal(0, $this->request->getBody()->tell());
 	}
 
 	public function testWithNewUri(): void
