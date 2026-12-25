@@ -8,6 +8,7 @@ This package is based on great [guzzle/psr7](https://github.com/guzzle/psr7) imp
 
 - [Setup](#setup)
 - [Psr7Request](#psr7request)
+- [Psr7ServerRequest](#psr7serverrequest)
 - [Psr7Response](#psr7response)
 - [Bridge](#bridge)
 
@@ -16,6 +17,8 @@ This package is based on great [guzzle/psr7](https://github.com/guzzle/psr7) imp
 ```bash
 composer require contributte/psr7-http-message
 ```
+
+Factories and Nette integration require `nette/http` (and `nette/application` for application request and response).
 
 ## `Psr7Request`
 
@@ -31,12 +34,13 @@ In Nette application we can use existing `Nette\Http\Request`.
 
 ```php
 use Contributte\Psr7\Psr7RequestFactory;
+use Nette\Http\RequestFactory;
 
-$httpRequest = new Request();
+$httpRequest = (new RequestFactory())->fromGlobals();
 $psr7 = Psr7RequestFactory::fromNette($httpRequest);
 ```
 
-You can fill [`httpRequest`](https://api.nette.org/2.4/Nette.Http.Request.html) and [`applicationRequest`](https://api.nette.org/2.4/Nette.Application.Request.html) over methods:
+You can fill `Nette\Http\IRequest` and `Nette\Application\Request` over methods:
 
 ```php
 use Contributte\Psr7\Psr7RequestFactory;
@@ -48,13 +52,27 @@ $psr7 = $psr7->withApplicationRequest($applicationRequest);
 
 Additional methods (against PSR7 interface):
 - of(RequestInterface $request): self
-- getContents(): mixed
-- getContentsCopy(): mixed
-- getJsonBody(bool $associative = true): mixed
-- getJsonBodyCopy(bool $associative = true): mixed
+- getContents(): string
+- getContentsCopy(): string - does not move pointer of body stream
+- getJsonBody(bool $assoc = true): mixed
+- getJsonBodyCopy(bool $assoc = true): mixed - does not move pointer of body stream
 - withNewUri(string $uri): self - returns clone with given url
+- getHttpRequest(): Nette\Http\IRequest
+- withHttpRequest(Nette\Http\IRequest $request): self
+- getApplicationRequest(): Nette\Application\Request
+- withApplicationRequest(Nette\Application\Request $request): self
 
 ## `Psr7ServerRequest`
+
+Create server request using `Psr7ServerRequestFactory`.
+
+```php
+use Contributte\Psr7\Psr7ServerRequestFactory;
+
+$psr7 = Psr7ServerRequestFactory::fromSuperGlobal(); // from $_SERVER, $_GET, ...
+$psr7 = Psr7ServerRequestFactory::fromGlobal(); // using Nette\Http\RequestFactory
+$psr7 = Psr7ServerRequestFactory::fromNette($httpRequest);
+```
 
 Additional methods (against PSR7 interface):
 - normalizeNetteFiles(Nette\Http\FileUpload[] $files): Psr7UploadedFile[]
@@ -79,11 +97,11 @@ In Nette application we can use existing `Nette\Http\Response`.
 ```php
 use Contributte\Psr7\Psr7ResponseFactory;
 
-$httpResponse = new Response();
+$httpResponse = new Nette\Http\Response();
 $psr7 = Psr7ResponseFactory::fromNette($httpResponse);
 ```
 
-You can fill [`httpResponse`](https://api.nette.org/2.4/Nette.Http.Response.html) and [`applicationResponse`](https://api.nette.org/2.4/Nette.Application.IResponse.html) over methods:
+You can fill `Nette\Http\IResponse` and `Nette\Application\Response` over methods:
 
 ```php
 use Contributte\Psr7\Psr7ResponseFactory;
@@ -96,19 +114,20 @@ $psr7 = $psr7->withApplicationResponse($applicationResponse);
 Additional methods (against PSR7 interface):
 - of(ResponseInterface $response): self
 - fromGlobals(): self
-- appendBody(mixed $body): self
+- appendBody(string $body): self
 - rewindBody(): self
-- writeBody(mixed $body): self
+- writeBody(string $body): self
 - writeJsonBody(array $data): self
 - writeJsonObject(JsonSerializable $object): self
-- getJsonBody(bool $associative = true): mixed
-- getContents(bool $rewind = true): mixed
+- getJsonBody(bool $assoc = true): mixed
+- getContents(bool $rewind = true): string
 - withHeaders(array $headers): self
+- withRedirect(string $url, int $statusCode = 302): self
 - getHttpResponse(): ?Nette\Http\IResponse
-- withHttpResponse(Nette\Http\IResponse $response)
+- withHttpResponse(Nette\Http\IResponse $response): self
 - hasHttpResponse(): bool
-- getApplicationResponse(): ?Nette\Application\IResponse
-- withApplicationResponse(Nette\Application\IResponse $response)
+- getApplicationResponse(): ?Nette\Application\Response
+- withApplicationResponse(Nette\Application\Response $response): self
 - hasApplicationResponse(): bool
 - send(): void
 - sendHeaders(): void
