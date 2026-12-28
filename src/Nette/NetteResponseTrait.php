@@ -16,6 +16,18 @@ trait NetteResponseTrait
 
 	protected ?ApplicationResponse $applicationResponse = null;
 
+	/**
+	 * Status code of the Nette response at the time it was attached
+	 */
+	private ?int $initialCode = null;
+
+	/**
+	 * Headers (with lowercase names) of the Nette response at the time it was attached
+	 *
+	 * @var array<string, string[]>
+	 */
+	private array $initialHeaders = [];
+
 	public function getHttpResponse(): ?HttpResponse
 	{
 		return $this->httpResponse;
@@ -25,6 +37,16 @@ trait NetteResponseTrait
 	{
 		$new = clone $this;
 		$new->httpResponse = $response;
+
+		if ($response === $this->httpResponse) {
+			return $new;
+		}
+
+		$new->initialCode = $response->getCode();
+		$new->initialHeaders = array_map(
+			static fn (string|array $value): array => (array) $value,
+			array_change_key_case($response->getHeaders())
+		);
 
 		return $new;
 	}
@@ -66,7 +88,8 @@ trait NetteResponseTrait
 	}
 
 	/**
-	 * Send all headers and status code
+	 * Send status code and headers which differ from those the Nette response had when it was attached,
+	 * the others may have been changed in the Nette response since then (e.g. by presenter)
 	 */
 	public function sendHeaders(): void
 	{
@@ -75,15 +98,26 @@ trait NetteResponseTrait
 		}
 
 		// Send headers
-		foreach ($this->getHeaders() as $name => $values) {
+		foreach ($this->getChangedHeaders() as $name => $values) {
 			foreach ($values as $value) {
-				$this->httpResponse->setHeader($name, $value);
+				// Cookies are added, setHeader() would remove those already set (e.g. by presenter)
+				if (strcasecmp($name, 'Set-Cookie') === 0) {
+					$this->httpResponse->addHeader($name, $value);
+				} else {
+					$this->httpResponse->setHeader($name, $value);
+				}
 			}
 		}
 
 		// Send status code after headers, PHP changes it when some of them are sent (e.g. Location or WWW-Authenticate)
-		$reason = $this->getReasonPhrase();
-		$this->httpResponse->setCode($this->getStatusCode(), $reason !== '' ? $reason : null);
+		$code = $this->getStatusCode();
+
+		if ($code !== $this->initialCode) {
+			$reason = $this->getReasonPhrase();
+			$this->httpResponse->setCode($code, $reason !== '' ? $reason : null);
+		} elseif (http_response_code() !== $this->httpResponse->getCode()) {
+			$this->httpResponse->setCode($this->httpResponse->getCode());
+		}
 	}
 
 	/**
@@ -100,6 +134,29 @@ trait NetteResponseTrait
 		}
 
 		$this->applicationResponse->send((new RequestFactory())->fromGlobals(), $this->httpResponse);
+	}
+
+	/**
+	 * @return string[][]
+	 */
+	private function getChangedHeaders(): array
+	{
+		$headers = [];
+
+		foreach ($this->getHeaders() as $name => $values) {
+			$initial = $this->initialHeaders[strtolower($name)] ?? [];
+
+			if (strcasecmp($name, 'Set-Cookie') === 0) {
+				// Cookies are independent of each other, those already set must not be sent again
+				$values = array_values(array_diff($values, $initial));
+			} elseif ($values === $initial) {
+				continue;
+			}
+
+			$headers[$name] = $values;
+		}
+
+		return $headers;
 	}
 
 }
