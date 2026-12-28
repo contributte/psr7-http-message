@@ -74,15 +74,16 @@ trait NetteResponseTrait
 			throw new InvalidStateException(sprintf('Cannot send response without %s', Response::class));
 		}
 
-		// Send status code
-		$this->httpResponse->setCode($this->getStatusCode());
-
 		// Send headers
 		foreach ($this->getHeaders() as $name => $values) {
 			foreach ($values as $value) {
 				$this->httpResponse->setHeader($name, $value);
 			}
 		}
+
+		// Send status code after headers, PHP changes it when some of them are sent (e.g. Location or WWW-Authenticate)
+		$reason = $this->getReasonPhrase();
+		$this->httpResponse->setCode($this->getStatusCode(), $reason !== '' ? $reason : null);
 	}
 
 	/**
