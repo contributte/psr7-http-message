@@ -55,9 +55,12 @@ trait ExtraResponseTrait
 		return Json::decode($this->getContents(), forceArrays: $assoc);
 	}
 
+	/**
+	 * Read body from the beginning (or from the current position), non-seekable stream is always read from its current position
+	 */
 	public function getContents(bool $rewind = true): string
 	{
-		if ($rewind) {
+		if ($rewind && $this->getBody()->isSeekable()) {
 			$this->rewindBody();
 		}
 
