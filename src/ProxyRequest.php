@@ -218,7 +218,7 @@ class ProxyRequest implements ServerRequestInterface
 	}
 
 	/**
-	 * @return UploadedFileInterface[]
+	 * @return array<array-key, UploadedFileInterface|mixed[]>
 	 */
 	#[Override]
 	public function getUploadedFiles(): array
