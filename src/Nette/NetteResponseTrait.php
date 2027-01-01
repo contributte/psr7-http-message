@@ -3,6 +3,7 @@
 namespace Contributte\Psr7\Nette;
 
 use Contributte\Psr7\Exception\Logical\InvalidStateException;
+use Contributte\Psr7\Utils\SentHeaders;
 use Nette\Application\Application;
 use Nette\Application\Response as ApplicationResponse;
 use Nette\Http\IResponse as HttpResponse;
@@ -79,8 +80,21 @@ trait NetteResponseTrait
 
 		// Send headers
 		foreach ($this->getHeaders() as $name => $values) {
+			// The first value replaces the previously set header, the others are added, cookies are always added
+			$replace = strcasecmp($name, 'Set-Cookie') !== 0;
+
+			if (!$replace) {
+				// Cookies already set (e.g. those copied from the Nette response) must not be sent again
+				$values = array_diff($values, SentHeaders::getSentValues($name));
+			}
+
 			foreach ($values as $value) {
-				$this->httpResponse->setHeader($name, $value);
+				if ($replace) {
+					$this->httpResponse->setHeader($name, $value);
+					$replace = false;
+				} else {
+					$this->httpResponse->addHeader($name, $value);
+				}
 			}
 		}
 	}

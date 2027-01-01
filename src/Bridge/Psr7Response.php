@@ -2,6 +2,7 @@
 
 namespace Contributte\Psr7\Bridge;
 
+use Contributte\Psr7\Utils\SentHeaders;
 use Nette\Application\Response as ApplicationResponse;
 use Nette\Http\IRequest;
 use Nette\Http\IResponse;
@@ -38,8 +39,21 @@ class Psr7Response implements ApplicationResponse
 	protected function sendHeaders(IResponse $httpResponse): void
 	{
 		foreach ($this->response->getHeaders() as $name => $values) {
+			// The first value replaces the previously set header, the others are added, cookies are always added
+			$replace = strcasecmp($name, 'Set-Cookie') !== 0;
+
+			if (!$replace) {
+				// Cookies already set (e.g. those copied from the Nette response) must not be sent again
+				$values = array_diff($values, SentHeaders::getSentValues($name));
+			}
+
 			foreach ($values as $value) {
-				$httpResponse->setHeader($name, $value);
+				if ($replace) {
+					$httpResponse->setHeader($name, $value);
+					$replace = false;
+				} else {
+					$httpResponse->addHeader($name, $value);
+				}
 			}
 		}
 	}
