@@ -12,6 +12,11 @@ use Nette\Http\Response;
 trait NetteResponseTrait
 {
 
+	/**
+	 * Headers whose values are independent of each other, so they are added to those set in the Nette response
+	 */
+	private const array LIST_HEADERS = ['link', 'set-cookie', 'vary'];
+
 	protected ?HttpResponse $httpResponse = null;
 
 	protected ?ApplicationResponse $applicationResponse = null;
@@ -98,13 +103,22 @@ trait NetteResponseTrait
 		}
 
 		// Send headers
-		foreach ($this->getChangedHeaders() as $name => $values) {
-			foreach ($values as $value) {
-				// Cookies are added, setHeader() would remove those already set (e.g. by presenter)
-				if (strcasecmp($name, 'Set-Cookie') === 0) {
-					$this->httpResponse->addHeader($name, $value);
-				} else {
+		foreach ($this->getHeaders() as $name => $values) {
+			$initial = $this->initialHeaders[strtolower($name)] ?? [];
+
+			if ($values === $initial) {
+				continue;
+			}
+
+			// setHeader() would remove values already set (e.g. by presenter)
+			$replace = !$this->isHeaderExtended($name, $values, $initial);
+
+			foreach ($replace ? $values : array_diff($values, $initial) as $value) {
+				if ($replace) {
 					$this->httpResponse->setHeader($name, $value);
+					$replace = false;
+				} else {
+					$this->httpResponse->addHeader($name, $value);
 				}
 			}
 		}
@@ -137,26 +151,16 @@ trait NetteResponseTrait
 	}
 
 	/**
-	 * @return string[][]
+	 * Are the values only added to the initial ones? Cookies are always added.
+	 *
+	 * @param string[] $values
+	 * @param string[] $initial
 	 */
-	private function getChangedHeaders(): array
+	private function isHeaderExtended(string $name, array $values, array $initial): bool
 	{
-		$headers = [];
+		$name = strtolower($name);
 
-		foreach ($this->getHeaders() as $name => $values) {
-			$initial = $this->initialHeaders[strtolower($name)] ?? [];
-
-			if (strcasecmp($name, 'Set-Cookie') === 0) {
-				// Cookies are independent of each other, those already set must not be sent again
-				$values = array_values(array_diff($values, $initial));
-			} elseif ($values === $initial) {
-				continue;
-			}
-
-			$headers[$name] = $values;
-		}
-
-		return $headers;
+		return $name === 'set-cookie' || (in_array($name, self::LIST_HEADERS, true) && array_diff($initial, $values) === []);
 	}
 
 }

@@ -114,7 +114,7 @@ Additional methods (against PSR7 interface):
 - sendHeaders(): void
 - sendBody(): void
 
-`send()` and `sendHeaders()` send only the status code and headers which differ from those the Nette response had when it was attached (by `Psr7ResponseFactory::fromNette()` or `withHttpResponse()`), so changes made in the Nette response since then (e.g. by a presenter) are kept. Cookies are always added to those already set.
+`send()` and `sendHeaders()` send only the status code and headers which differ from those the Nette response had when it was attached (by `Psr7ResponseFactory::fromNette()` or `withHttpResponse()`), so changes made in the Nette response since then (e.g. by a presenter) are kept. Cookies are always added to those already set, values of `Link` and `Vary` are added too, unless a middleware replaced the original value.
 
 A value set explicitly to the original one is not recognized as a change. For example, if the Nette response had status 200 when attached and the presenter changed it to 403, `withStatus(200)` has no effect and 403 is sent. Change the Nette response (`getHttpResponse()`) in such case.
 

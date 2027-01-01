@@ -74,13 +74,52 @@ class SendNetteResponseTest extends TestCase
 	}
 
 	/**
+	 * @param list<string> $expected
+	 * @dataProvider provideVary
+	 */
+	public function testVary(bool $presenter, ?string $middleware, ?string $initial, array $expected): void
+	{
+		Assert::same($expected, self::filter(self::fetchHeaders($presenter, $middleware, $initial), 'Vary'));
+	}
+
+	/**
+	 * @return array<string, array{bool, string|null, string|null, list<string>}>
+	 */
+	public function provideVary(): array
+	{
+		return [
+			'presenter' => [true, null, null, ['X-Requested-With']],
+			'middleware' => [false, 'add vary', null, ['Origin', 'Accept']],
+			'presenter and middleware' => [true, 'add vary', null, ['X-Requested-With', 'Origin', 'Accept']],
+			'initial value is not sent again' => [true, 'add vary', 'Cookie', ['Cookie', 'X-Requested-With', 'Origin', 'Accept']],
+			'initial value is replaced' => [false, 'replace vary', 'Cookie', ['Origin', 'Accept']],
+			'initial value is unchanged' => [true, null, 'Cookie', ['Cookie', 'X-Requested-With']],
+		];
+	}
+
+	public function testLink(): void
+	{
+		Assert::same(['</presenter.css>; rel=preload'], self::filter(self::fetchHeaders(true, null), 'Link'));
+		Assert::same(['</middleware.js>; rel=preload'], self::filter(self::fetchHeaders(false, 'add link'), 'Link'));
+		Assert::same(
+			['</presenter.css>; rel=preload', '</middleware.js>; rel=preload'],
+			self::filter(self::fetchHeaders(true, 'add link'), 'Link')
+		);
+	}
+
+	public function testAllValuesOfReplacedHeader(): void
+	{
+		Assert::same(['DENY', 'SAMEORIGIN'], self::filter(self::fetchHeaders(true, 'multiple values'), 'X-Frame-Options'));
+	}
+
+	/**
 	 * @return list<string>
 	 */
-	private static function fetchHeaders(bool $presenter, ?string $middleware): array
+	private static function fetchHeaders(bool $presenter, ?string $middleware, ?string $vary = null): array
 	{
 		return HttpServer::fetchHeaders(
 			__DIR__ . '/../Fixtures/sendNette.php',
-			array_filter(['presenter' => $presenter ? 1 : null, 'middleware' => $middleware], static fn (int|string|null $value): bool => $value !== null)
+			array_filter(['presenter' => $presenter ? 1 : null, 'middleware' => $middleware, 'vary' => $vary], static fn (int|string|null $value): bool => $value !== null)
 		);
 	}
 
