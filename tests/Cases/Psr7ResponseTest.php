@@ -5,6 +5,8 @@ namespace Tests\Cases;
 use Contributte\Psr7\Exception\Logical\InvalidStateException;
 use Contributte\Psr7\Psr7Response;
 use Contributte\Tester\Utils\Httpkit;
+use GuzzleHttp\Psr7\NoSeekStream;
+use GuzzleHttp\Psr7\Utils;
 use Nette\Application\Response as ApplicationResponse;
 use Nette\Application\Responses\TextResponse;
 use Nette\Http\IResponse;
@@ -49,6 +51,27 @@ class Psr7ResponseTest extends TestCase
 	{
 		$this->response = $this->response->writeJsonBody(['foo' => 'bar']);
 		Assert::equal(['foo' => 'bar'], $this->response->getJsonBody());
+	}
+
+	public function testGetContentsPartiallyRead(): void
+	{
+		$response = $this->response->withBody(Utils::streamFor('FOOBAR'));
+		$response->getBody()->read(3);
+
+		Assert::same('BAR', $response->getContents(false));
+		Assert::same('FOOBAR', $response->getContents());
+	}
+
+	public function testGetContentsNonSeekable(): void
+	{
+		$response = $this->response->withBody(new NoSeekStream(Utils::streamFor('FOOBAR')));
+		$response->getBody()->read(3);
+
+		Assert::same('BAR', $response->getContents());
+		Assert::same('', $response->getContents());
+
+		$response = $this->response->withBody(new NoSeekStream(Utils::streamFor('{"foo":"bar"}')));
+		Assert::same(['foo' => 'bar'], $response->getJsonBody());
 	}
 
 	public function testWriteJsonBodyUtf8(): void

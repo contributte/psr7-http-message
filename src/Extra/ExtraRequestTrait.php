@@ -17,12 +17,24 @@ trait ExtraRequestTrait
 		return $this->getBody()->getContents();
 	}
 
+	/**
+	 * Read whole body and leave the stream rewound, non-seekable stream is read from its current position (and consumed)
+	 */
 	public function getContentsCopy(): string
 	{
-		$contents = $this->getContents();
-		$this->getBody()->rewind();
+		$body = $this->getBody();
 
-		return $contents;
+		if (!$body->isSeekable()) {
+			return $body->getContents();
+		}
+
+		$body->rewind();
+
+		try {
+			return $body->getContents();
+		} finally {
+			$body->rewind();
+		}
 	}
 
 	public function getJsonBody(bool $assoc = true): mixed
@@ -30,12 +42,12 @@ trait ExtraRequestTrait
 		return Json::decode($this->getContents(), forceArrays: $assoc);
 	}
 
+	/**
+	 * Decode whole body and leave the stream rewound, non-seekable stream is read from its current position (and consumed)
+	 */
 	public function getJsonBodyCopy(bool $assoc = true): mixed
 	{
-		$contents = $this->getJsonBody($assoc);
-		$this->getBody()->rewind();
-
-		return $contents;
+		return Json::decode($this->getContentsCopy(), forceArrays: $assoc);
 	}
 
 	public function withNewUri(string $uri): static
