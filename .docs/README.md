@@ -75,12 +75,19 @@ $psr7 = Psr7ServerRequestFactory::fromNette($httpRequest);
 ```
 
 Additional methods (against PSR7 interface):
-- normalizeNetteFiles(Nette\Http\FileUpload[] $files): Psr7UploadedFile[]
+- normalizeNetteFiles(array $files): array - converts a tree of `Nette\Http\FileUpload` to a tree of `Psr7UploadedFile`
 - of(ServerRequestInterface $request): self
 - fromGlobals(): self
 - withAttributes(array $attributes): self
 - hasQueryParam(string $name): bool
 - getQueryParam(string $name, mixed $default = null): mixed
+
+Uploaded files keep names and nesting of the form fields, as required by PSR-7. Until version 0.11 they were a flat list, so use names instead of indexes.
+
+```php
+$avatar = $psr7->getUploadedFiles()['avatar']; // <input type="file" name="avatar">
+$photos = $psr7->getUploadedFiles()['photos']; // <input type="file" name="photos[]" multiple>, array of files
+```
 
 ## `Psr7Response`
 
@@ -177,7 +184,7 @@ $this->sendResponse(new Psr7Response($psr7));
 - `withCookieParams(array $cookies): static`
 - `getQueryParams(): array`
 - `withQueryParams(array $query): static`
-- `getUploadedFiles(): UploadedFileInterface[]`
+- `getUploadedFiles(): array` - tree of `UploadedFileInterface`
 - `withUploadedFiles(array $uploadedFiles): static`
 - `getParsedBody(): mixed`
 - `withParsedBody($data): static`
