@@ -9,8 +9,9 @@ class Micro
 
 	public function send(ResponseInterface $response): ResponseInterface
 	{
-		$this->sendStatus($response);
 		$this->sendHeaders($response);
+		// Status must be sent after headers, PHP changes it when some of them are sent (e.g. Location or WWW-Authenticate)
+		$this->sendStatus($response);
 		$this->sendBody($response);
 
 		return $response;

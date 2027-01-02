@@ -23,7 +23,12 @@ class Psr7Request extends Request
 			$request->getProtocolVersion()
 		);
 
-		return $new->withRequestTarget($request->getRequestTarget());
+		// Request target derived from URI is not pinned, so it follows later URI changes
+		if ($request->getRequestTarget() !== $new->getRequestTarget()) {
+			$new = $new->withRequestTarget($request->getRequestTarget());
+		}
+
+		return $new;
 	}
 
 }

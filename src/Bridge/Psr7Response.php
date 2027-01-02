@@ -25,8 +25,9 @@ class Psr7Response implements ApplicationResponse
 	#[Override]
 	public function send(IRequest $httpRequest, IResponse $httpResponse): void
 	{
-		$this->sendStatus($httpResponse);
 		$this->sendHeaders($httpResponse);
+		// Status must be sent after headers, PHP changes it when some of them are sent (e.g. Location or WWW-Authenticate)
+		$this->sendStatus($httpResponse);
 		$this->sendBody();
 	}
 
